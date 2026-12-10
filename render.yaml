@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: reviwben
+    name: educato
     env: python
     buildCommand: pip install -r requirements.txt
-    startCommand: python app.py
+    startCommand: gunicorn app:app
     envVars:
       - key: PORT
         value: 10000

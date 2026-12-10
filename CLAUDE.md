@@ -1,6 +1,6 @@
-# Reviwben AI Reviewer - Tagalog
+# Educato AI Reviewer - Tagalog
 
-AI-powered Tagalog study reviewer web app inspired by the Reviwben app. Upload study
+AI-powered Tagalog study reviewer web app inspired by the Educato app. Upload study
 materials (PDF, DOCX, TXT, MD), answer generated questions, and get an AI-tutor style
 explanation for every answer. Includes a 3D tutor mascot, speech recognition, and
 text-to-speech.
@@ -21,7 +21,7 @@ text-to-speech.
 
 ## Features
 
-- **App-like UI**: phone-style shell with bottom navigation, warm cream/gold Reviwben palette
+- **App-like UI**: phone-style shell with bottom navigation, warm cream/gold Educato palette
 - **File upload**: PDF, DOCX, TXT, MD (multiple files allowed, 25 MB limit)
 - **Text extraction**: PyPDF2 / python-docx with regex fallback
 - **Question generation**: 4 types — cloze, multiple choice, true/false, short answer
