@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#fbf7ef">
+    <title>Reviwben – Tagalog AI Reviewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #fbf7ef;
+            --paper: #fffdf8;
+            --ink: #272b33;
+            --muted: #857e73;
+            --line: #efe6d6;
+            --gold: #ffd25b;
+            --gold-2: #ffb820;
+            --coral: #ea482d;
+            --coral-2: #da2449;
+            --blue: #0073cc;
+            --sky: #b9e2ff;
+            --green: #2f9e44;
+            --green-soft: #e6f7e9;
+            --red-soft: #ffe9e4;
+            --shadow: 0 18px 40px -24px rgba(39, 43, 51, .35);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(900px 620px at 8% -12%, #ffeab0 0%, transparent 62%),
+                radial-gradient(820px 620px at 102% 6%, #ffd9d0 0%, transparent 55%),
+                radial-gradient(760px 700px at 50% 118%, #d9ecff 0%, transparent 62%),
+                var(--cream);
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select { font-family: inherit; }
+
+        /* ---------- Desktop stage ---------- */
+        .stage {
+            width: 100%;
+            max-width: 1120px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 44px;
+            align-items: center;
+            justify-items: center;
+        }
+        .brand-panel { display: none; }
+        @media (min-width: 980px) {
+            .stage { grid-template-columns: minmax(0, 1fr) 460px; }
+            .brand-panel { display: block; max-width: 470px; }
+        }
+
+        .brand-lockup { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+        .brand-lockup .logo-mark { width: 46px; height: 46px; border-radius: 14px; font-size: 24px; }
+        .brand-lockup .wordmark { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -.4px; }
+        .brand-lockup .tag {
+            font-size: 10px; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase;
+            background: #fff; border: 1px solid var(--line); color: var(--muted);
+            padding: 5px 8px; border-radius: 999px;
+        }
+        .brand-title {
+            font-family: 'Baloo 2', 'Nunito', sans-serif;
+            font-size: clamp(2rem, 3.4vw, 2.9rem);
+            line-height: 1.08;
+            letter-spacing: -.8px;
+            margin: 0 0 14px;
+        }
+        .brand-title mark {
+            background: linear-gradient(180deg, transparent 58%, var(--gold) 58%, var(--gold) 92%, transparent 92%);
+            color: inherit;
+            padding: 0 2px;
+        }
+        .brand-sub { color: #6b655c; font-size: 16px; line-height: 1.55; margin: 0 0 24px; }
+        .brand-features { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 12px; }
+        .brand-features li { display: flex; gap: 12px; align-items: flex-start; }
+        .brand-features li > span {
+            width: 40px; height: 40px; flex: 0 0 auto; border-radius: 12px;
+            background: #fff; border: 1px solid var(--line);
+            display: grid; place-items: center; font-size: 18px;
+            box-shadow: 0 8px 16px -12px rgba(39, 43, 51, .5);
+        }
+        .brand-features strong { display: block; font-size: 14.5px; }
+        .brand-features small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+        .brand-social {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: #fff; border: 1px solid var(--line); border-radius: 999px;
+            padding: 9px 14px; font-size: 13px; font-weight: 700; color: #6b655c;
+            box-shadow: var(--shadow);
+        }
+        .brand-social b { color: var(--gold-2); letter-spacing: 1px; }
+
+        /* ---------- Phone shell ---------- */
+        .phone {
+            position: relative;
+            width: 100%;
+            max-width: 460px;
+            height: min(920px, calc(100dvh - 40px));
+            background: var(--paper);
+            border-radius: 34px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow:
+                0 34px 70px -26px rgba(39, 43, 51, .4),
+                0 0 0 10px rgba(255, 255, 255, .65),
+                0 0 0 11px rgba(39, 43, 51, .07);
+        }
+        @media (max-width: 620px) {
+            body { padding: 0; }
+            .phone { height: 100dvh; max-width: none; border-radius: 0; box-shadow: none; }
+            .screens { padding-bottom: 20px; }
+        }
+
+        .app-top {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; padding: 16px 18px 10px;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-mark {
+            width: 38px; height: 38px; border-radius: 12px;
+            background: linear-gradient(140deg, var(--gold), var(--gold-2));
+            display: grid; place-items: center;
+            font-family: 'Baloo 2', sans-serif; font-size: 20px; font-weight: 800; color: #5b3a00;
+            box-shadow: 0 8px 16px -8px rgba(255, 184, 32, .95);
+        }
+        .logo strong { display: block; font-size: 14.5px; line-height: 1.1; letter-spacing: .2px; }
+        .logo small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+        .top-actions { display: flex; align-items: center; gap: 8px; }
+        .icon-pill {
+            border: none; background: #fff; border: 1px solid var(--line);
+            width: 36px; height: 36px; border-radius: 999px; cursor: pointer;
+            display: grid; place-items: center; font-size: 15px;
+            color: #8a8172; transition: transform .15s, background .2s;
+        }
+        .icon-pill:hover { background: #fff9ec; }
+        .streak-pill {
+            border: 1px solid #ffe4a8; background: #fff4d6; color: #8a5a00;
+            font-weight: 900; font-size: 12.5px; padding: 8px 11px;
+            border-radius: 999px; display: flex; align-items: center; gap: 5px; cursor: pointer;
+        }
+        .streak-pill .flame { font-size: 14px; }
+
+        .screens { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px 18px; scrollbar-width: thin; }
+        .screens::-webkit-scrollbar { width: 6px; }
+        .screens::-webkit-scrollbar-thumb { background: #e8dfcd; border-radius: 999px; }
+
+        .screen { display: none; animation: fadeUp .28s ease both; padding-bottom: 8px; }
+        .screen.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+        h1, h2, h3 { font-family: 'Baloo 2', 'Nunito', sans-serif; letter-spacing: -.3px; }
+        .eyebrow { margin: 2px 0 4px; font-size: 11px; font-weight: 900; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted); }
+        .greet h1 { font-size: 27px; margin: 0 0 4px; line-height: 1.1; }
+        .greet p { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
+        .wave { display: inline-block; animation: wave 2.4s ease-in-out infinite; transform-origin: 70% 70%; }
+        @keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(14deg); } 80% { transform: rotate(-8deg); } 90% { transform: rotate(10deg); } }
+
+        .muted { color: var(--muted); }
+
+        /* ---------- Hero / upload ---------- */
+        .hero {
+            position: relative; overflow: hidden; margin-top: 16px;
+            padding: 18px;
+            border-radius: 24px;
+            border: 1px solid #ffe1a2;
+            background: linear-gradient(155deg, #fff7d8 0%, #ffe9ad 55%, #ffdb8a 100%);
+            box-shadow: 0 22px 40px -30px rgba(255, 184, 32, .95);
+        }
+        .hero::before {
+            content: ''; position: absolute; width: 190px; height: 190px; right: -60px; top: -70px;
+            border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.95), transparent 68%);
+        }
+        .hero::after {
+            content: ''; position: absolute; width: 130px; height: 130px; left: -56px; bottom: -76px;
+            border-radius: 50%; border: 14px solid rgba(255,255,255,.35);
+        }
+        .hero > * { position: relative; z-index: 1; }
+        .hero h2 { font-size: 21px; margin: 10px 0 6px; line-height: 1.18; }
+        .hero > p { margin: 0 0 14px; font-size: 13px; line-height: 1.45; color: #6f5520; }
+
+        .pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 10.5px; font-weight: 900; letter-spacing: .7px; text-transform: uppercase;
+            padding: 5px 9px; border-radius: 999px;
+        }
+        .pill-gold { background: rgba(255, 255, 255, .82); color: #8a5a00; border: 1px solid #ffd984; }
+
+        .dropzone {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 16px 14px; margin-bottom: 10px;
+            border: 1.8px dashed #e0b75a; border-radius: 16px;
+            background: rgba(255, 255, 255, .6);
+            text-align: center; cursor: pointer;
+            transition: background .2s, border-color .2s, transform .15s;
+        }
+        .dropzone:hover, .dropzone.dragover { background: #fff; border-color: var(--coral); transform: translateY(-1px); }
+        .dz-icon { font-size: 24px; line-height: 1; }
+        .dropzone strong { font-size: 13.5px; }
+        .dropzone span { font-size: 11.5px; color: #8c7337; }
+        .dropzone.has-files { border-style: solid; border-color: #f5b93b; background: #fffdf3; }
+
+        .file-chips { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+        .file-chips li {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #fff; border: 1px solid #ffe1a2; color: #6f5520;
+            padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+            max-width: 100%; overflow: hidden;
+        }
+        .file-chips li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; }
+
+        .paste-toggle {
+            display: inline-block; margin: 2px 0 12px; font-size: 12px; font-weight: 800;
+            color: #8a5a00; background: none; border: 0; padding: 0; cursor: pointer;
+            text-decoration: underline; text-underline-offset: 3px;
+        }
+        .paste-box { margin: 0 0 12px; }
+        .paste-box textarea {
+            width: 100%; min-height: 96px; resize: vertical;
+            padding: 11px 12px; border-radius: 14px;
+            border: 1.5px solid #f0d9a4; background: #fff;
+            font-family: inherit; font-size: 13px; line-height: 1.5; color: #3a3f48;
+        }
+        .paste-box textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 184, 32, .18); }
+        .paste-box small { display: block; margin-top: 6px; font-size: 11px; color: #8c7337; }
+
+        .hero-row { display: flex; gap: 10px; align-items: flex-end; }
+        .select-wrap { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 900; color: #7a6027; text-transform: uppercase; letter-spacing: .6px; }
+        .select-wrap select {
+            border: 1px solid #e6c47c; background: #fff; border-radius: 12px;
+            padding: 11px 12px; font-size: 14px; font-weight: 800; color: var(--ink); cursor: pointer;
+        }
+        .hero-row .btn { flex: 1; }
+
+        /* ---------- Cards & stats ---------- */
+        .card {
+            background: #fff; border: 1px solid var(--line); border-radius: 20px;
+            padding: 15px; margin-top: 14px;
+            box-shadow: 0 16px 30px -28px rgba(39, 43, 51, .5);
+        }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+        .card-head h3, .card h3 { margin: 0; font-size: 15px; }
+        .link { border: none; background: none; color: var(--coral); font-weight: 800; font-size: 12px; cursor: pointer; padding: 2px; }
+
+        .goal-card { display: flex; gap: 13px; align-items: center; }
+        .goal-ring {
+            position: relative; width: 62px; height: 62px; flex: 0 0 auto;
+        }
+        .goal-ring svg { transform: rotate(-90deg); }
+        .goal-ring strong {
+            position: absolute; inset: 0; display: grid; place-items: center;
+            font-size: 13px; font-weight: 900; color: var(--ink);
+        }
+        .goal-copy { flex: 1; min-width: 0; }
+        .goal-copy strong { display: block; font-size: 14px; }
+        .goal-copy small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+
+        .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+        .stat {
+            background: #fff; border: 1px solid var(--line); border-radius: 16px;
+            padding: 11px 8px; text-align: center;
+        }
+        .stat span { font-size: 15px; }
+        .stat strong { display: block; font-size: 17px; line-height: 1.15; margin-top: 2px; font-family: 'Baloo 2', sans-serif; }
+        .stat small { display: block; font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+
+        .resume-card {
+            display: flex; align-items: center; gap: 11px; margin-top: 14px;
+            padding: 13px 14px; border-radius: 18px;
+            background: linear-gradient(145deg, #eef7ff, #dceeff);
+            border: 1px solid #c4e2fb;
+        }
+        .resume-card .big { font-size: 22px; }
+        .resume-card div { flex: 1; min-width: 0; }
+        .resume-card strong { display: block; font-size: 13.5px; }
+        .resume-card small { display: block; color: #4f6b85; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .resume-card button { width: auto; padding: 9px 13px; font-size: 12.5px; }
+
+        .recent-list { display: grid; gap: 7px; }
+        .recent-item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #f1ebdd; }
+        .recent-item:last-child { border-bottom: none; }
+        .recent-item .doc { width: 32px; height: 32px; border-radius: 10px; background: #fff6df; display: grid; place-items: center; font-size: 14px; flex: 0 0 auto; }
+        .recent-item div { flex: 1; min-width: 0; }
+        .recent-item strong { display: block; font-size: 12.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .recent-item small { display: block; font-size: 10.5px; color: var(--muted); }
+        .recent-score { font-size: 11.5px; font-weight: 900; background: #f2f8ee; color: #357a2f; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+        .empty-state { text-align: center; color: var(--muted); font-size: 12.5px; padding: 14px 6px; line-height: 1.5; }
+
+        .how ol { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+        .how li { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; color: #5f5a52; line-height: 1.4; }
+        .how li b {
+            flex: 0 0 auto; width: 20px; height: 20px; border-radius: 7px;
+            background: #fff3d4; color: #8a5a00; font-size: 11px;
+            display: grid; place-items: center;
+        }
+
+        /* ---------- Quiz ---------- */
+        .quiz-top { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+        .quiz-progress-info { flex: 1; min-width: 0; }
+        .quiz-progress-info span { display: block; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 5px; }
+        .bar { height: 8px; border-radius: 999px; background: #f0e9db; overflow: hidden; }
+        .bar i { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--gold-2), var(--coral)); transition: width .35s ease; }
+        .score-pill { font-size: 12px; font-weight: 900; background: #fff6dd; color: #8a5a00; border: 1px solid #ffe6ac; padding: 7px 11px; border-radius: 999px; white-space: nowrap; }
+        .icon-btn {
+            width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--line);
+            background: #fff; display: grid; place-items: center; font-size: 14px; color: #7d766b; cursor: pointer;
+        }
+
+        .tutor { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+        .tutor-avatar {
+            width: 78px; height: 78px; flex: 0 0 auto; border-radius: 50%;
+            background: radial-gradient(circle at 35% 25%, #fff6d8, #ffe0a0);
+            border: 3px solid #fff; overflow: hidden;
+            box-shadow: 0 12px 22px -14px rgba(39, 43, 51, .55);
+            display: grid; place-items: center; position: relative;
+        }
+        .tutor-avatar .emoji { font-size: 34px; }
+        .tutor-avatar canvas { display: block; width: 100%; height: 100%; }
+        .bubble {
+            position: relative; flex: 1; min-width: 0;
+            background: #fff; border: 1.5px solid var(--line); border-radius: 16px;
+            padding: 11px 13px; font-size: 12.5px; line-height: 1.45; color: #4a4640;
+            box-shadow: 0 14px 26px -26px rgba(39, 43, 51, .7);
+        }
+        .bubble::before {
+            content: ''; position: absolute; left: -7px; top: 50%; transform: translateY(-50%) rotate(45deg);
+            width: 12px; height: 12px; background: #fff; border-left: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line);
+        }
+
+        .qcard {
+            background: #fff; border: 1px solid var(--line); border-radius: 22px;
+            padding: 16px; margin-top: 14px;
+            box-shadow: 0 20px 36px -34px rgba(39, 43, 51, .65);
+        }
+        .qmeta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .badge {
+            font-size: 9.5px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase;
+            padding: 5px 8px; border-radius: 7px; background: #fff2d2; color: #8a5a00;
+        }
+        .badge.ghost {
+            background: #f5f1e8; color: #857e73;
+            max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .qlead {
+            margin: 0 0 6px; font-size: 12px; font-weight: 800;
+            color: var(--muted); letter-spacing: .1px;
+        }
+        .qtext { font-size: 16.5px; line-height: 1.55; font-weight: 700; margin: 0 0 14px; color: #30343c; }        .qtext .blank {
+            display: inline-block; min-width: 74px; border-bottom: 2.5px solid var(--coral);
+            color: var(--coral); text-align: center; letter-spacing: 2px; font-weight: 900;
+        }
+        .qtext .quote { color: #6b5a32; }
+
+        .option {
+            display: flex; gap: 10px; align-items: center; width: 100%; text-align: left;
+            padding: 11px 13px; margin-bottom: 7px;
+            border: 1.6px solid var(--line); border-radius: 14px; background: #fff;
+            font-size: 14.5px; font-weight: 700; color: var(--ink); cursor: pointer;
+            transition: border-color .15s, background .15s, transform .12s;
+        }
+        .option:hover { border-color: #e3d3b1; background: #fffdf6; }
+        .option:active { transform: scale(.99); }
+        .option.selected { border-color: var(--coral); background: #fff4f0; box-shadow: 0 0 0 3px rgba(234, 72, 45, .09); }
+        .option:disabled { cursor: default; opacity: .75; }
+        .option .key {
+            flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px;
+            background: #f4efe3; color: #8a8172; font-size: 11.5px; font-weight: 900;
+            display: grid; place-items: center;
+        }
+        .option.selected .key { background: var(--coral); color: #fff; }
+        .option.correct { border-color: #9ed6a7; background: var(--green-soft); }
+        .option.correct .key { background: var(--green); color: #fff; }
+        .option.wrong { border-color: #f3b7ab; background: var(--red-soft); }
+        .option.wrong .key { background: var(--coral); color: #fff; }
+
+        .text-answer {
+            width: 100%; padding: 13px 14px; font-size: 15px; font-weight: 700; color: var(--ink);
+            border: 1.6px solid var(--line); border-radius: 14px; outline: none; background: #fffdf8;
+            transition: border-color .2s, box-shadow .2s; margin-bottom: 10px;
+        }
+        .text-answer::placeholder { color: #b3ab9d; font-weight: 600; }
+        .text-answer:focus { border-color: var(--gold-2); box-shadow: 0 0 0 4px rgba(255, 184, 32, .16); background: #fff; }
+        .text-answer:disabled { background: #f8f5ee; color: #7d766b; }
+
+        .helper-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+        .chip-btn {
+            border: 1px solid var(--line); background: #fff; color: #6f685e;
+            font-size: 11.5px; font-weight: 800; padding: 8px 11px; border-radius: 999px;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+            transition: background .15s, border-color .15s;
+        }
+        .chip-btn:hover { background: #fff9ec; border-color: #f0dfb9; }
+        .chip-btn.listening { background: #fff0ee; border-color: #f6c0b7; color: var(--coral); animation: pulse 1.2s infinite; }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(234, 72, 45, .25); } 50% { box-shadow: 0 0 0 6px rgba(234, 72, 45, 0); } }
+
+        .hint-box {
+            background: #eef7ff; border: 1px solid #cfe6fb; color: #2f5f87;
+            font-size: 12.5px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px;
+        }
+
+        .btn {
+            width: 100%; border: none; border-radius: 14px;
+            padding: 13px 18px; font-size: 14.5px; font-weight: 900; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            transition: transform .12s, box-shadow .18s, filter .18s;
+        }
+        .btn:active { transform: scale(.985); }
+        .btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+        .btn-primary {
+            background: linear-gradient(145deg, #f0623a, var(--coral));
+            color: #fff; box-shadow: 0 14px 24px -14px rgba(234, 72, 45, .95);
+        }
+        .btn-primary:hover:not(:disabled) { filter: brightness(1.03); }
+        .btn-dark { background: var(--ink); color: #fff; box-shadow: 0 14px 24px -16px rgba(39, 43, 51, .9); }
+        .btn-ghost { background: #fff; border: 1.5px solid var(--line); color: var(--ink); }
+
+        /* ---------- Feedback ---------- */
+        .feedback {
+            margin-top: 12px; border-radius: 20px; padding: 14px;
+            border: 1.5px solid var(--line); background: #fff;
+            animation: fadeUp .25s ease both;
+        }
+        .feedback.good { border-color: #b9e3c0; background: linear-gradient(160deg, #f2fdf3, #e7f8ea); }
+        .feedback.bad { border-color: #f6c4b9; background: linear-gradient(160deg, #fff6f3, #ffeae4); }
+        .fb-head { display: flex; gap: 10px; align-items: flex-start; }
+        .fb-icon {
+            width: 34px; height: 34px; border-radius: 11px; flex: 0 0 auto;
+            display: grid; place-items: center; font-size: 17px; background: #fff;
+            border: 1px solid rgba(39, 43, 51, .08);
+        }
+        .fb-head strong { display: block; font-size: 15px; font-family: 'Baloo 2', sans-serif; }
+        .fb-head p { margin: 2px 0 0; font-size: 12.5px; color: #5f5a52; line-height: 1.45; }
+        .fb-answer {
+            margin-top: 10px; padding: 9px 11px; border-radius: 11px;
+            background: rgba(255, 255, 255, .8); border: 1px dashed #d9cdb6;
+            font-size: 12.5px; font-weight: 800;
+        }
+        .fb-answer span { color: var(--muted); font-weight: 700; }
+        .fb-explain {
+            margin-top: 9px; padding: 10px 11px; border-radius: 12px;
+            background: rgba(255, 255, 255, .72);
+        }
+        .fb-explain span {
+            display: inline-block; font-size: 9.5px; font-weight: 900; letter-spacing: .8px;
+            text-transform: uppercase; color: var(--blue); margin-bottom: 3px;
+        }
+        .fb-explain p { margin: 0; font-size: 12px; line-height: 1.5; color: #55504a; }
+        .feedback .btn { margin-top: 11px; }
+
+        /* ---------- Result ---------- */
+        .result-hero { text-align: center; padding: 12px 4px 2px; }
+        .ring-wrap { position: relative; width: 132px; height: 132px; margin: 4px auto 10px; }
+        .ring-wrap svg { transform: rotate(-90deg); }
+        .ring-center { position: absolute; inset: 0; display: grid; place-content: center; gap: 0; }
+        .ring-center strong { font-family: 'Baloo 2', sans-serif; font-size: 32px; line-height: 1; }
+        .ring-center small { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+        .result-hero h2 { font-size: 24px; margin: 0 0 4px; }
+        .result-hero p { margin: 0 auto; max-width: 320px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+        .result-actions { display: grid; gap: 8px; margin-top: 14px; }
+
+        .review-list { display: grid; gap: 8px; margin-top: 4px; }
+        .review-item {
+            display: flex; gap: 9px; align-items: flex-start;
+            padding: 9px; border-radius: 13px; background: #fcfaf4; border: 1px solid #f2ecdf;
+        }
+        .review-item .mark { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; flex: 0 0 auto; background: var(--green-soft); color: var(--green); }
+        .review-item.bad .mark { background: var(--red-soft); color: var(--coral-2); }
+        .review-item div { min-width: 0; }
+        .review-item strong { display: block; font-size: 12px; line-height: 1.4; font-weight: 800; }
+        .review-item small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+        .review-item small b { color: var(--ink); font-weight: 800; }
+
+        /* ---------- Progress ---------- */
+        .type-bar { margin-bottom: 11px; }
+        .type-bar-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; font-weight: 800; margin-bottom: 5px; }
+        .type-bar-head span:last-child { color: var(--muted); font-weight: 700; }
+        .type-bar .bar { height: 7px; }
+        .type-bar .bar i { background: linear-gradient(90deg, #7ab8ff, var(--blue)); }
+        .type-bar.good .bar i { background: linear-gradient(90deg, #8ed49a, var(--green)); }
+
+        .topic-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #f1ebdd; }
+        .topic-item:last-child { border-bottom: none; }
+        .topic-item .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); flex: 0 0 auto; }
+        .topic-item strong { flex: 1; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .topic-item span { font-size: 11px; font-weight: 900; color: var(--muted); }
+
+        /* ---------- Tab bar ---------- */
+        .tabbar {
+            display: flex; justify-content: space-around; align-items: stretch;
+            gap: 4px; padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+            background: rgba(255, 253, 248, .94); backdrop-filter: blur(12px);
+            border-top: 1px solid var(--line);
+        }
+        .tab {
+            flex: 1; border: none; background: none; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: 5px 8px; border-radius: 12px;
+            font-size: 10.5px; font-weight: 900; color: #aca396;
+            transition: background .18s, color .18s;
+        }
+        .tab .tab-icon { font-size: 18px; filter: grayscale(.85); opacity: .7; transition: .18s; }
+        .tab:hover { background: #fdf7ea; }
+        .tab.active { color: var(--coral); }
+        .tab.active .tab-icon { filter: none; opacity: 1; transform: translateY(-1px); }
+
+        /* ---------- Loader / toast ---------- */
+        .loader {
+            position: absolute; inset: 0; z-index: 40;
+            background: rgba(251, 247, 239, .92); backdrop-filter: blur(6px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+            text-align: center; padding: 30px;
+        }
+        .spinner {
+            width: 46px; height: 46px; border-radius: 50%;
+            border: 4px solid #ffe6ad; border-top-color: var(--coral);
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loader strong { font-family: 'Baloo 2', sans-serif; font-size: 16px; }
+        .loader small { color: var(--muted); font-size: 12px; max-width: 260px; line-height: 1.5; }
+
+        .toast-wrap {
+            position: absolute; left: 0; right: 0; bottom: 86px; z-index: 50;
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            pointer-events: none; padding: 0 16px;
+        }
+        .toast {
+            background: rgba(39, 43, 51, .94); color: #fff; font-size: 12.5px; font-weight: 700;
+            padding: 10px 14px; border-radius: 12px; max-width: 100%;
+            box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .6);
+            animation: toastIn .22s ease both; line-height: 1.4;
+        }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="stage">
+        <!-- Marketing / brand panel (desktop only) -->
+        <aside class="brand-panel">
+            <div class="brand-lockup">
+                <span class="logo-mark">E</span>
+                <span class="wordmark">educato</span>
+                <span class="tag">Tagalog</span>
+            </div>
+            <h1 class="brand-title">Mag-review nang <mark>mas mabilis</mark>. Mas kaunti ang stress.</h1>
+            <p class="brand-sub">AI tutor na gumagawa ng reviewer mula sa sarili mong notes — may paliwanag sa bawat sagot, para alam mo kung bakit.</p>
+            <ul class="brand-features">
+                <li>
+                    <span>🧠</span>
+                    <div><strong>4 na uri ng tanong</strong><small>Cloze, multiple choice, tama o mali, at maikling sagot</small></div>
+                </li>
+                <li>
+                    <span>🗣️</span>
+                    <div><strong>Boses na Tagalog</strong><small>Pakinggan ang tanong o isalita ang sagot mo</small></div>
+                </li>
+                <li>
+                    <span>📈</span>
+                    <div><strong>Progress tracking</strong><small>Alamin ang mahinang paksa at ulitin ang mga mali</small></div>
+                </li>
+            </ul>
+            <div class="brand-social"><b>★★★★★</b> Ginawa para sa mga Pilipinong estudyante</div>
+        </aside>
+
+        <!-- App shell -->
+        <main class="phone" id="phone">
+            <header class="app-top">
+                <div class="logo">
+                    <span class="logo-mark">E</span>
+                    <div>
+                        <strong>Reviwben</strong>
+                        <small>Tagalog AI Reviewer</small>
+                    </div>
+                </div>
+                <div class="top-actions">
+                    <button class="icon-pill" id="btnSound" title="I-toggle ang boses" aria-label="I-toggle ang boses">🔊</button>
+                    <button class="streak-pill" id="streakPill" title="Tingnan ang progress">
+                        <span class="flame">🔥</span><span id="streakCount">0</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="screens" id="screens">
+                <!-- HOME -->
+                <section class="screen active" id="screen-home">
+                    <div class="greet">
+                        <p class="eyebrow" id="todayLabel">Ngayon</p>
+                        <h1>Kumusta! <span class="wave">👋</span></h1>
+                        <p>Handa ka na bang mag-review ngayon?</p>
+                    </div>
+
+                    <div class="resume-card hidden" id="resumeCard">
+                        <span class="big">📖</span>
+                        <div>
+                            <strong>May hindi pa tapos na review</strong>
+                            <small id="resumeLabel">Ituloy kung saan ka tumigil</small>
+                        </div>
+                        <button class="btn btn-dark" id="btnResume">Ituloy</button>
+                    </div>
+
+                    <div class="hero">
+                        <span class="pill pill-gold">✨ AI Reviewer</span>
+                        <h2>Gawing reviewer ang notes mo</h2>
+                        <p>I-upload ang PDF, DOCX, TXT o MD. Gagawa kami ng mga tanong at ipapaliwanag ang bawat sagot.</p>
+
+                        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pumili ng file">
+                            <span class="dz-icon">📄</span>
+                            <strong>I-drop o pumili ng file</strong>
+                            <span class="dz-sub">PDF, DOCX, TXT, o MD — hanggang 25 MB</span>
+                            <input type="file" id="fileInput" accept=".pdf,.docx,.doc,.txt,.md" multiple hidden>
+                        </div>
+                        <ul class="file-chips" id="fileChips"></ul>
+
+                        <button class="link paste-toggle" id="btnPasteToggle" type="button">✍️ O i-paste ang notes mo</button>
+                        <div class="paste-box hidden" id="pasteBox">
+                            <textarea id="pasteText" placeholder="I-paste dito ang notes, reviewer, o aralin mo…"></textarea>
+                            <small>Puwede itong gamitin kasama ng file, o kaya lang ito.</small>
+                        </div>
+
+                        <div class="hero-row">
+                            <label class="select-wrap">
+                                Mga tanong
+                                <select id="numQuestions">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="15">15</option>
+                                    <option value="20">20</option>
+                                    <option value="25">25</option>
+                                    <option value="30">30</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </label>
+                            <button class="btn btn-primary" id="btnUpload">Simulan ang review</button>
+                        </div>
+                    </div>
+
+                    <div class="card goal-card">
+                        <div class="goal-ring">
+                            <svg width="62" height="62" viewBox="0 0 62 62">
+                                <circle cx="31" cy="31" r="26" fill="none" stroke="#f1ebdd" stroke-width="6"></circle>
+                                <circle id="goalRing" cx="31" cy="31" r="26" fill="none" stroke="#ffb820" stroke-width="6"
+                                        stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"></circle>
+                            </svg>
+                            <strong id="goalPct">0%</strong>
+                        </div>
+                        <div class="goal-copy">
+                            <strong>Layunin ngayon: 10 tanong</strong>
+                            <small id="goalText">Wala pang nasasagutan ngayon. Simulan na!</small>
+                        </div>
+                    </div>
+
+                    <div class="stat-row">
+                        <div class="stat"><span>🎯</span><strong id="statAccuracy">0%</strong><small>Accuracy</small></div>
+                        <div class="stat"><span>🔥</span><strong id="statStreak">0</strong><small>Streak</small></div>
+                        <div class="stat"><span>📚</span><strong id="statSessions">0</strong><small>Sessions</small></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h3>Kamakailang review</h3>
+                            <button class="link" data-goto="progress">Lahat</button>
+                        </div>
+                        <div class="recent-list" id="recentList">
+                            <div class="empty-state">Wala pang review. I-upload ang unang reviewer mo!</div>
+                        </div>
+                    </div>
+
+                    <div class="card how">
+                        <h3>Paano ito gumagana</h3>
+                        <ol>
+                            <li><b>1</b><span>I-upload ang notes, module, o PDF reviewer mo.</span></li>
+                            <li><b>2</b><span>Sagutin ang mga tanong na ginawa para sa iyo.</span></li>
+                            <li><b>3</b><span>May paliwanag ang AI tutor sa bawat sagot.</span></li>
+                            <li><b>4</b><span>Ulitin ang mga mali para tumaas ang score mo.</span></li>
+                        </ol>
+                    </div>
+                </section>
+
+                <!-- STUDY -->
+                <section class="screen" id="screen-study">
+                    <div class="quiz-top">
+                        <button class="icon-btn" id="btnQuit" title="Bumalik sa home">✕</button>
+                        <div class="quiz-progress-info">
+                            <span id="qCounter">Tanong 1 ng 10</span>
+                            <div class="bar"><i id="qBar"></i></div>
+                        </div>
+                        <div class="score-pill" id="scorePill">⭐ 0</div>
+                    </div>
+
+                    <div class="tutor">
+                        <div class="tutor-avatar" id="tutorAvatar">
+                            <span class="emoji">🎓</span>
+                        </div>
+                        <div class="bubble" id="tutorBubble">Kaya mo iyan! Basahin lang nang mabuti ang tanong.</div>
+                    </div>
+
+                    <div class="qcard">
+                        <div class="qmeta">
+                            <span class="badge" id="qType">Tanong</span>
+                            <span class="badge ghost" id="qTopic">Paksa</span>
+                        </div>
+                        <p class="qlead" id="qLead"></p>
+                        <p class="qtext" id="questionText">—</p>
+                        <div id="answerArea"></div>
+                        <div class="helper-row">
+                            <button class="chip-btn" id="btnHint">💡 Pahiwatig</button>
+                            <button class="chip-btn" id="btnMic">🎙️ Isalita</button>
+                            <button class="chip-btn" id="btnSpeak">🔊 Pakinggan</button>
+                        </div>
+                        <div class="hint-box hidden" id="hintBox"></div>
+                        <button class="btn btn-primary" id="btnSubmit">Isumite ang sagot</button>
+                    </div>
+
+                    <div class="feedback hidden" id="feedback">
+                        <div class="fb-head">
+                            <div class="fb-icon" id="fbIcon">✅</div>
+                            <div>
+                                <strong id="fbTitle">Tamang sagot!</strong>
+                                <p id="fbMsg"></p>
+                            </div>
+                        </div>
+                        <div class="fb-answer" id="fbAnswer"></div>
+                        <div class="fb-explain">
+                            <span>Paliwanag ng AI tutor</span>
+                            <p id="fbExplain"></p>
+                        </div>
+                        <button class="btn btn-dark" id="btnNext">Susunod na tanong →</button>
+                    </div>
+                </section>
+
+                <!-- RESULT -->
+                <section class="screen" id="screen-result">
+                    <div class="result-hero">
+                        <div class="ring-wrap">
+                            <svg width="132" height="132" viewBox="0 0 132 132">
+                                <circle cx="66" cy="66" r="54" fill="none" stroke="#f1ebdd" stroke-width="12"></circle>
+                                <circle id="resultRing" cx="66" cy="66" r="54" fill="none" stroke="#2f9e44" stroke-width="12"
+                                        stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3"></circle>
+                            </svg>
+                            <div class="ring-center">
+                                <strong id="resultPct">0%</strong>
+                                <small id="resultScore">0 / 0</small>
+                            </div>
+                        </div>
+                        <h2 id="resultTitle">Tapos na!</h2>
+                        <p id="resultMsg"></p>
+                    </div>
+
+                    <div class="stat-row" id="resultStats"></div>
+
+                    <div class="card">
+                        <h3>Review ng mga sagot</h3>
+                        <div class="review-list" id="reviewList"></div>
+                    </div>
+
+                    <div class="result-actions">
+                        <button class="btn btn-primary" id="btnRetryWrong">Ulitin ang mga mali</button>
+                        <button class="btn btn-ghost" id="btnNewFile">Bagong file</button>
+                    </div>
+                </section>
+
+                <!-- PROGRESS -->
+                <section class="screen" id="screen-progress">
+                    <div class="greet">
+                        <p class="eyebrow">Progress</p>
+                        <h1>Ang pag-usad mo 📈</h1>
+                        <p>Dito makikita kung saan ka na magaling at ano ang dapat ulitin.</p>
+                    </div>
+
+                    <div class="stat-row">
+                        <div class="stat"><span>🎯</span><strong id="pAccuracy">0%</strong><small>Accuracy</small></div>
+                        <div class="stat"><span>✍️</span><strong id="pAnswered">0</strong><small>Nasagutan</small></div>
+                        <div class="stat"><span>🔥</span><strong id="pStreak">0</strong><small>Streak</small></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Accuracy per uri ng tanong</h3>
+                        <div id="typeBars" class="empty-state">Wala pang datos. Mag-review muna!</div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Mahinang paksa</h3>
+                        <div id="weakTopics" class="empty-state">Lalabas dito ang mga paksang kailangan pang ulitin.</div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Mga session</h3>
+                        <div id="sessionList" class="recent-list">
+                            <div class="empty-state">Wala pang session.</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <nav class="tabbar" aria-label="Pangunahing navigation">
+                <button class="tab active" data-tab="home"><span class="tab-icon">🏠</span>Home</button>
+                <button class="tab" data-tab="study"><span class="tab-icon">📚</span>Review</button>
+                <button class="tab" data-tab="progress"><span class="tab-icon">📈</span>Progress</button>
+            </nav>
+
+            <div class="loader hidden" id="loader">
+                <div class="spinner"></div>
+                <strong id="loaderTitle">Binabasa ang file…</strong>
+                <small id="loaderText">Kinukuha ang teksto at gumagawa ng mga tanong para sa iyo.</small>
+            </div>
+
+            <div class="toast-wrap" id="toastWrap"></div>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ---------------- State ----------------
+            const state = {
+                sessionId: null,
+                questions: [],
+                index: 0,
+                answers: [],
+                score: 0,
+                selected: null,
+                filename: '',
+                sound: true,
+                busy: false,
+                answeredCurrent: false,
+                lastProgress: null
+            };
+
+            const TYPE_LABELS = {
+                cloze: 'Punan ang patlang',
+                multiple_choice: 'Piliin ang sagot',
+                true_false: 'Tama o Mali',
+                short_answer: 'I-type ang sagot'
+            };
+
+            const NEUTRAL_LINES = [
+                'Kaya mo iyan! Basahin lang nang mabuti ang tanong.',
+                'Isipin muna ang sagot bago sumagot. Kaya mo!',
+                'Huminga nang malalim. Isa-isa lang tayo.',
+                'Kung hindi sigurado, pindutin ang 💡 Pahiwatig.',
+                'Ikaw ang mag-aaral, ako ang tutor mo. Tara!'
+            ];
+
+            const $ = (id) => document.getElementById(id);
+            const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+            function escapeHtml(value) {
+                return String(value == null ? '' : value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function formatQuestion(text) {
+                return escapeHtml(text)
+                    .replace(/______/g, '<span class="blank">______</span>')
+                    .replace(/&quot;(.*?)&quot;/g, '<span class="quote">&ldquo;$1&rdquo;</span>');
+            }
+
+            // ---------------- Toast ----------------
+            function toast(message, duration) {
+                const wrap = $('toastWrap');
+                const el = document.createElement('div');
+                el.className = 'toast';
+                el.textContent = message;
+                wrap.appendChild(el);
+                setTimeout(function () {
+                    el.style.transition = 'opacity .25s, transform .25s';
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(8px)';
+                    setTimeout(function () { el.remove(); }, 260);
+                }, duration || 2600);
+            }
+
+            // ---------------- Navigation ----------------
+            function showScreen(name) {
+                $$('.screen').forEach(function (screen) {
+                    screen.classList.toggle('active', screen.id === 'screen-' + name);
+                });
+                $$('.tab').forEach(function (tab) {
+                    tab.classList.toggle('active', tab.dataset.tab === name);
+                });
+                $('screens').scrollTop = 0;
+                if (name === 'progress') loadProgress();
+                if (name === 'home') loadProgress();
+            }
+
+            function goTab(name) {
+                if (name !== 'study') leaveQuiz();
+                if (name === 'study') {
+                    if (state.sessionId && state.questions.length && state.index < state.questions.length) {
+                        showScreen('study');
+                    } else if (state.questions.length && state.index >= state.questions.length && state.answers.length) {
+                        showResult();
+                    } else {
+                        showScreen('home');
+                        toast('Mag-upload muna ng file para makapag-review.');
+                    }
+                    return;
+                }
+                showScreen(name);
+            }
+
+            function leaveQuiz() {
+                if (state.answeredCurrent) {
+                    state.answeredCurrent = false;
+                    state.index += 1;
+                }
+            }
+
+            $$('.tab').forEach(function (tab) {
+                tab.addEventListener('click', function () { goTab(tab.dataset.tab); });
+            });
+
+            $$('[data-goto]').forEach(function (btn) {
+                btn.addEventListener('click', function () { goTab(btn.dataset.goto); });
+            });
+
+            $('streakPill').addEventListener('click', function () { goTab('progress'); });
+
+            // ---------------- Sound toggle ----------------
+            function updateSoundButton() {
+                $('btnSound').textContent = state.sound ? '🔊' : '🔇';
+                $('btnSound').title = state.sound ? 'Patayin ang boses' : 'Buksan ang boses';
+            }
+            $('btnSound').addEventListener('click', function () {
+                state.sound = !state.sound;
+                updateSoundButton();
+                if (!state.sound && window.speechSynthesis) window.speechSynthesis.cancel();
+                toast(state.sound ? 'Bukas ang boses ni Reviwben.' : 'Naka-mute ang boses.');
+            });
+
+            // ---------------- Text to Speech ----------------
+            let speechReady = 'speechSynthesis' in window;
+            function speak(text, emotion = 'neutral') {
+                if (!state.sound || !speechReady || !text) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'fil-PH';
+
+                    // Filipino accent settings
+                    utterance.rate = 0.9; // Slightly slower like Filipino speech
+                    utterance.pitch = 1.05; // Slightly higher pitch for Filipino accent
+                    utterance.volume = 1.0; // Full volume
+
+                    // Try Filipino/Tagalog voice first for accent
+                    const voices = window.speechSynthesis.getVoices();
+                    let fil = voices.find(function (v) {
+                        return /fil|tl/i.test(v.lang);
+                    });
+                    // If no Tagalog, try English with Filipino/Asian sounding name
+                    if (!fil) {
+                        fil = voices.find(function (v) {
+                            return /en/i.test(v.lang) && /filipino|asian|indian/i.test(v.name);
+                        });
+                    }
+                    // If still no voice, try any voice
+                    if (!fil && voices.length > 0) {
+                        fil = voices[0];
+                    }
+                    if (fil) utterance.voice = fil;
+                    window.speechSynthesis.speak(utterance);
+                } catch (err) { /* speech is optional */ }
+            }
+
+            // ---------------- Speech recognition ----------------
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            let recognition = null;
+            let listening = false;
+
+            if (SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.lang = 'fil-PH';
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.onresult = function (event) {
+                    const transcript = event.results[0][0].transcript;
+                    applyVoiceAnswer(transcript);
+                };
+                recognition.onerror = function () {
+                    stopListening();
+                    toast('Hindi nakuha ang boses. Subukan muli.');
+                };
+                recognition.onend = function () { stopListening(); };
+            }
+
+            function applyVoiceAnswer(transcript) {
+                const input = $('textAnswer');
+                if (input) {
+                    input.value = transcript;
+                    return;
+                }
+                if (state.current && state.current.options) {
+                    // Better matching: check for exact or partial match
+                    const cleanTranscript = transcript.toLowerCase().trim();
+                    const match = state.current.options.find(function (option) {
+                        const cleanOption = option.toLowerCase().trim();
+                        // Exact match
+                        if (cleanTranscript === cleanOption) return true;
+                        // Partial match (transcript contains option or option contains transcript)
+                        if (cleanTranscript.includes(cleanOption) || cleanOption.includes(cleanTranscript)) return true;
+                        // Word match (for longer options)
+                        const words = cleanOption.split(' ');
+                        if (words.length > 1) {
+                            return words.some(function(word) {
+                                return cleanTranscript.includes(word) && word.length > 3;
+                            });
+                        }
+                        return false;
+                    });
+                    if (match) selectOption(match);
+                }
+            }
+
+            function startListening() {
+                if (!recognition) { toast('Hindi supported ang voice input sa browser na ito.'); return; }
+                try {
+                    listening = true;
+                    $('btnMic').classList.add('listening');
+                    $('btnMic').textContent = '🔴 Nakikinig…';
+                    recognition.start();
+                    setTutor('listening');
+                } catch (err) { stopListening(); }
+            }
+
+            function stopListening() {
+                listening = false;
+                $('btnMic').classList.remove('listening');
+                $('btnMic').textContent = '🎙️ Isalita';
+                setTutor('neutral');
+                if (recognition) { try { recognition.stop(); } catch (err) {} }
+            }
+
+            $('btnMic').addEventListener('click', function () {
+                listening ? stopListening() : startListening();
+            });
+
+            // ---------------- Tutor mascot bridge ----------------
+            function setTutor(emotion, message) {
+                window.__tutorEmotion = emotion;
+                if (window.Mascot && typeof window.Mascot.setEmotion === 'function') {
+                    window.Mascot.setEmotion(emotion);
+                }
+                if (message) { $('tutorBubble').textContent = message; }
+            }
+
+            // ---------------- Upload ----------------
+            const dropzone = $('dropzone');
+            const fileInput = $('fileInput');
+            let pickedFiles = [];
+
+            dropzone.addEventListener('click', function () { fileInput.click(); });
+            dropzone.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); fileInput.click(); }
+            });
+            ['dragenter', 'dragover'].forEach(function (type) {
+                dropzone.addEventListener(type, function (event) {
+                    event.preventDefault();
+                    dropzone.classList.add('dragover');
+                });
+            });
+            ['dragleave', 'drop'].forEach(function (type) {
+                dropzone.addEventListener(type, function (event) {
+                    event.preventDefault();
+                    dropzone.classList.remove('dragover');
+                });
+            });
+            dropzone.addEventListener('drop', function (event) {
+                if (event.dataTransfer && event.dataTransfer.files.length) {
+                    setPickedFiles(event.dataTransfer.files);
+                }
+            });
+            fileInput.addEventListener('change', function () { setPickedFiles(fileInput.files); });
+
+            function setPickedFiles(files) {
+                pickedFiles = Array.from(files || []);
+                const chips = $('fileChips');
+                chips.innerHTML = '';
+                pickedFiles.forEach(function (file) {
+                    const li = document.createElement('li');
+                    const name = document.createElement('span');
+                    name.textContent = file.name;
+                    li.appendChild(document.createTextNode('📎'));
+                    li.appendChild(name);
+                    chips.appendChild(li);
+                });
+                dropzone.classList.toggle('has-files', pickedFiles.length > 0);
+                if (fileInput.value) fileInput.value = '';
+                if (pickedFiles.length) {
+                    dropzone.querySelector('strong').textContent = pickedFiles.length + ' file ang napili';
+                    dropzone.querySelector('.dz-sub').textContent = 'Puwede pang magdagdag o magpalit';
+                } else {
+                    dropzone.querySelector('strong').textContent = 'I-drop o pumili ng file';
+                    dropzone.querySelector('.dz-sub').textContent = 'PDF, DOCX, TXT, o MD — hanggang 25 MB';
+                }
+            }
+
+            $('btnPasteToggle').addEventListener('click', function () {
+                const box = $('pasteBox');
+                box.classList.toggle('hidden');
+                if (!box.classList.contains('hidden')) $('pasteText').focus();
+                $('btnPasteToggle').textContent = box.classList.contains('hidden')
+                    ? '✍️ O i-paste ang notes mo'
+                    : '📄 Gumamit na lang ng file';
+            });
+
+            $('btnUpload').addEventListener('click', uploadFiles);
+
+            async function uploadFiles() {
+                if (state.busy) return;
+                const pasted = ($('pasteText').value || '').trim();
+                if (!pickedFiles.length && !pasted) {
+                    toast('Pumili ng file o i-paste ang notes mo.');
+                    $('pasteBox').classList.remove('hidden');
+                    $('pasteText').focus();
+                    return;
+                }
+
+                const formData = new FormData();
+                pickedFiles.forEach(function (file) { formData.append('file', file); });
+                if (pasted) formData.append('text', pasted);
+                formData.append('num_questions', $('numQuestions').value);
+
+                state.busy = true;
+                showLoader('Binabasa ang file…', 'Kinukuha ang teksto at gumagawa ng mga tanong para sa iyo.');
+
+                try {
+                    const response = await fetch('/upload', { method: 'POST', body: formData });
+                    const data = await response.json();
+                    if (!response.ok || data.error) throw new Error(data.error || 'Upload failed');
+
+                    setTimeout(function () {
+                        hideLoader();
+                        state.busy = false;
+                        startSession(data);
+                        $('pasteText').value = '';
+                        $('pasteBox').classList.add('hidden');
+                        $('btnPasteToggle').textContent = '✍️ O i-paste ang notes mo';
+                        if (data.skipped && data.skipped.length) {
+                            toast('Hindi mabasa ang ' + data.skipped.join(', ') +
+                                '. Ang nabasang bahagi lang ang ginamit.', 5200);
+                        } else {
+                            toast('Handa na ang reviewer mo! 🎉');
+                        }
+                    }, 350);
+                } catch (err) {
+                    hideLoader();
+                    state.busy = false;
+                    toast(err.message || 'Hindi natuloy ang upload. Subukan muli.', 6000);
+                }
+            }
+
+            function showLoader(title, text) {
+                $('loaderTitle').textContent = title;
+                $('loaderText').textContent = text;
+                $('loader').classList.remove('hidden');
+            }
+            function hideLoader() { $('loader').classList.add('hidden'); }
+
+            // ---------------- Session / quiz ----------------
+            function startSession(data) {
+                state.sessionId = data.session_id;
+                state.questions = data.questions || [];
+                state.index = 0;
+                state.answers = [];
+                state.score = 0;
+                state.filename = data.filename || '';
+                state.selected = null;
+                state.current = null;
+
+                if (!state.questions.length) { toast('Walang tanong na nabuo. Subukan ang ibang file.'); return; }
+
+                updateScorePill();
+                showScreen('study');
+                renderQuestion();
+                setTutor('happy', 'Handa na ako! Simulan na natin ang review mo.');
+            }
+
+            function updateScorePill() { $('scorePill').textContent = '⭐ ' + state.score; }
+
+            function renderQuestion() {
+                const question = state.questions[state.index];
+                if (!question) { showResult(); return; }
+
+                state.current = question;
+                state.selected = null;
+                state.answeredCurrent = false;
+
+                const total = state.questions.length;
+                $('qCounter').textContent = 'Tanong ' + (state.index + 1) + ' ng ' + total;
+                $('qBar').style.width = Math.round((state.index / total) * 100) + '%';
+                $('qType').textContent = TYPE_LABELS[question.type] || 'Tanong';
+                $('qTopic').textContent = question.topic || 'Pangkalahatan';
+                $('qTopic').classList.toggle('hidden', !question.topic);
+                $('qLead').textContent = question.prompt || '';
+                $('qLead').classList.toggle('hidden', !question.prompt);
+                $('questionText').innerHTML = formatQuestion(question.context || question.question);
+
+                $('hintBox').classList.add('hidden');
+                $('hintBox').textContent = '';
+                $('feedback').classList.add('hidden');
+                $('feedback').classList.remove('good', 'bad');
+                $('btnSubmit').disabled = false;
+                $('btnSubmit').textContent = 'Isumite ang sagot';
+
+                const bubbleLines = NEUTRAL_LINES;
+                $('tutorBubble').textContent = bubbleLines[Math.floor(Math.random() * bubbleLines.length)];
+                setTutor('neutral');
+
+                renderAnswerArea(question);
+                $('screens').scrollTop = 0;
+            }
+
+            function renderAnswerArea(question) {
+                const area = $('answerArea');
+                area.innerHTML = '';
+
+                let options = question.options;
+                if (question.type === 'true_false') options = ['Tama', 'Mali'];
+
+                if (options && options.length) {
+                    options.forEach(function (option, i) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'option';
+                        btn.dataset.value = option;
+                        btn.innerHTML = '<span class="key">' + String.fromCharCode(65 + i) + '</span>' +
+                            '<span>' + escapeHtml(option) + '</span>';
+                        btn.addEventListener('click', function () { selectOption(option); });
+                        area.appendChild(btn);
+                    });
+                } else {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.id = 'textAnswer';
+                    input.className = 'text-answer';
+                    input.placeholder = 'I-type o isalita ang sagot mo…';
+                    input.autocomplete = 'off';
+                    input.addEventListener('keydown', function (event) {
+                        if (event.key === 'Enter') { event.preventDefault(); submitAnswer(); }
+                    });
+                    area.appendChild(input);
+                }
+            }
+
+            function selectOption(value) {
+                if (state.busy) return;
+                state.selected = value;
+                $$('#answerArea .option').forEach(function (option) {
+                    option.classList.toggle('selected', option.dataset.value === value);
+                });
+            }
+
+            $('btnHint').addEventListener('click', function () {
+                const box = $('hintBox');
+                box.textContent = (state.current && state.current.hint) || 'Basahin muli ang tanong at hanapin ang pinakamahalagang salita.';
+                box.classList.remove('hidden');
+                setTutor('thinking');
+                $('tutorBubble').textContent = 'Heto ang pahiwatig ko. Kaya mo iyan!';
+            });
+
+            $('btnSpeak').addEventListener('click', function () {
+                if (!state.current) return;
+                const q = state.current;
+                const text = ((q.prompt || '') + ' ' + (q.context || q.question)).replace(/_+/g, 'blangko');
+                speak(text);
+                toast('Binabasa ang tanong…');
+            });
+
+            function currentAnswer() {
+                if (state.selected != null) return state.selected;
+                const input = $('textAnswer');
+                return input ? input.value.trim() : '';
+            }
+
+            async function submitAnswer() {
+                if (state.busy) return;
+                const answer = currentAnswer();
+                if (!answer) { toast('Sagutan muna ang tanong.'); return; }
+
+                state.busy = true;
+                $('btnSubmit').disabled = true;
+
+                try {
+                    const response = await fetch('/answer', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ session_id: state.sessionId, answer: answer })
+                    });
+                    const data = await response.json();
+                    if (!response.ok || data.error) throw new Error(data.error || 'Submit failed');
+
+                    state.answers.push({
+                        question: state.current,
+                        answer: answer,
+                        correct: !!data.correct,
+                        correctAnswer: data.correct_answer,
+                        explanation: data.explanation || state.current.explanation || '',
+                        message: data.message
+                    });
+
+                    if (data.correct) state.score += 1;
+                    state.answeredCurrent = true;
+                    updateScorePill();
+                    renderFeedback(data, answer);
+                    setTutor(data.correct ? 'happy' : 'angry');
+                    speak(data.correct ? data.message : data.message + ' Ang tamang sagot ay ' + data.correct_answer + '.', data.correct ? 'happy' : 'angry');
+                } catch (err) {
+                    $('btnSubmit').disabled = false;
+                    toast(err.message || 'Error sa pagsumite.');
+                } finally {
+                    state.busy = false;
+                }
+            }
+
+            function renderFeedback(data, answer) {
+                const feedback = $('feedback');
+                feedback.classList.remove('hidden', 'good', 'bad');
+                feedback.classList.add(data.correct ? 'good' : 'bad');
+
+                $('fbIcon').textContent = data.correct ? '✅' : '❌';
+                $('fbTitle').textContent = data.correct ? 'Tamang sagot!' : 'Mali! Mag-aral ka nang mabuti!';
+                $('fbMsg').textContent = data.message;
+
+                $('fbAnswer').innerHTML = 'Ang sagot mo: <b>' + escapeHtml(answer) + '</b>' +
+                    (data.correct ? '' : '<br>Tamang sagot: <b>' + escapeHtml(data.correct_answer) + '</b>');
+                $('fbExplain').textContent = data.explanation || state.current.explanation || 'Walang paliwanag na available.';
+
+                // Speak the explanation with emotional tone
+                if (data.explanation || state.current.explanation) {
+                    const explanationText = data.explanation || state.current.explanation;
+                    speak(explanationText, data.correct ? 'happy' : 'angry');
+                }
+
+                $('btnNext').textContent = state.index + 1 >= state.questions.length
+                    ? 'Tingnan ang resulta →'
+                    : 'Susunod na tanong →';
+
+                // Lock the answer area and highlight the options
+                $$('#answerArea .option').forEach(function (option) {
+                    option.disabled = true;
+                    option.classList.remove('selected');
+                    const value = option.dataset.value;
+                    if (value === data.correct_answer) option.classList.add('correct');
+                    else if (value === answer) option.classList.add('wrong');
+                });
+                const input = $('textAnswer');
+                if (input) input.disabled = true;
+
+                $('btnSubmit').disabled = true;
+                $('hintBox').classList.add('hidden');
+                $('tutorBubble').textContent = data.correct
+                    ? 'Tama! Ganyan ang tamang pag-iisip. Ituloy mo lang!'
+                    : 'Okay lang mali. Basahin ang paliwanag ko, tapos ituloy natin.';
+
+                setTimeout(function () {
+                    feedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 80);
+            }
+
+            $('btnNext').addEventListener('click', function () {
+                if (state.busy || !state.answeredCurrent) return;
+                state.index += 1;
+                if (state.index >= state.questions.length) {
+                    showResult();
+                } else {
+                    renderQuestion();
+                }
+            });
+
+            $('btnSubmit').addEventListener('click', submitAnswer);
+
+            $('btnQuit').addEventListener('click', function () {
+                if (window.confirm('Bumalik sa home? Pwede mong ituloy ang review mamaya.')) {
+                    leaveQuiz();
+                    showScreen('home');
+                    loadProgress();
+                }
+            });
+
+            $('btnResume').addEventListener('click', function () {
+                if (!state.questions.length) { toast('Walang aktibong review.'); return; }
+                if (state.index >= state.questions.length) { showResult(); return; }
+                showScreen('study');
+                renderQuestion();
+            });
+
+            // ---------------- Result ----------------
+            function showResult() {
+                const total = state.questions.length;
+                const correct = state.answers.filter(function (a) { return a.correct; }).length;
+                const pct = total ? Math.round((correct / total) * 100) : 0;
+
+                $('resultPct').textContent = pct + '%';
+                $('resultScore').textContent = correct + ' / ' + total;
+
+                const circumference = 2 * Math.PI * 54;
+                const ring = $('resultRing');
+                ring.style.transition = 'stroke-dashoffset .9s ease';
+                ring.style.strokeDashoffset = circumference;
+                ring.setAttribute('stroke', pct >= 80 ? '#2f9e44' : (pct >= 50 ? '#ffb820' : '#ea482d'));
+                setTimeout(function () {
+                    ring.style.strokeDashoffset = circumference * (1 - pct / 100);
+                }, 60);
+
+                let title, message;
+                if (pct >= 90) { title = 'Ang galing! 🏆'; message = 'Bihira lang ang ganyan. Talagang nag-aral ka nang mabuti.'; }
+                else if (pct >= 80) { title = 'Magaling! 🌟'; message = 'Malapit ka na sa perfect score. Konting review pa.'; }
+                else if (pct >= 50) { title = 'Pwede pa! 💪'; message = 'May natutunan ka na. Ulitin lang ang mga mali para tumaas.'; }
+                else { title = 'Kailangan pa ng practice 📖'; message = 'Okay lang! Basahin muli ang notes at subukan ulit.'; }
+                $('resultTitle').textContent = title;
+                $('resultMsg').textContent = message;
+
+                const wrong = state.answers.filter(function (a) { return !a.correct; }).length;
+                $('resultStats').innerHTML =
+                    '<div class="stat"><span>✅</span><strong>' + correct + '</strong><small>Tama</small></div>' +
+                    '<div class="stat"><span>❌</span><strong>' + wrong + '</strong><small>Mali</small></div>' +
+                    '<div class="stat"><span>🎯</span><strong>' + pct + '%</strong><small>Score</small></div>';
+
+                const reviewList = $('reviewList');
+                reviewList.innerHTML = '';
+                state.answers.forEach(function (item, i) {
+                    const typeLabel = TYPE_LABELS[item.question.type] || 'Tanong';
+                    const el = document.createElement('div');
+                    el.className = 'review-item' + (item.correct ? '' : ' bad');
+                    const userAnswer = item.correct ? '' :
+                        '<br>Ang sagot mo: ' + escapeHtml(item.answer) + ' • Tamang sagot: <b>' + escapeHtml(item.correctAnswer) + '</b>';
+                    el.innerHTML = '<span class="mark">' + (item.correct ? '✓' : '✕') + '</span>' +
+                        '<div><strong>' + (i + 1) + '. ' + escapeHtml(item.question.context || item.question.question) + '</strong>' +
+                        '<small>' + typeLabel + userAnswer + '</small></div>';
+                    reviewList.appendChild(el);
+                });
+
+                $('btnRetryWrong').classList.toggle('hidden', wrong === 0);
+                showScreen('result');
+                setTutor(pct >= 80 ? 'happy' : 'neutral', message);
+                speak('Tapos na ang review mo. Nakuha mo ang ' + correct + ' sa ' + total + '.');
+
+                loadProgress();
+            }
+
+            $('btnRetryWrong').addEventListener('click', async function () {
+                const indices = [];
+                state.answers.forEach(function (item, i) { if (!item.correct) indices.push(i); });
+                if (!indices.length) { toast('Wala kang mali. Ang galing!'); return; }
+
+                showLoader('Inihahanda ang smart review…', 'Kinukuha ang mga tanong na hindi mo nakuha.');
+                try {
+                    const response = await fetch('/retry', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ session_id: state.sessionId, indices: indices })
+                    });
+                    const data = await response.json();
+                    if (!response.ok || data.error) throw new Error(data.error || 'Retry failed');
+                    hideLoader();
+                    startSession(data);
+                    toast('Smart review: ' + data.total + ' tanong ang uulitin natin.');
+                } catch (err) {
+                    hideLoader();
+                    toast(err.message || 'Error sa paghanda ng review.');
+                }
+            });
+
+            $('btnNewFile').addEventListener('click', function () {
+                state.sessionId = null;
+                state.questions = [];
+                state.answers = [];
+                state.index = 0;
+                state.score = 0;
+                setPickedFiles([]);
+                showScreen('home');
+                toast('Pumili ng bagong file para sa susunod na review.');
+            });
+
+            // ---------------- Progress ----------------
+            async function loadProgress() {
+                try {
+                    const response = await fetch('/progress');
+                    if (!response.ok) return;
+                    const data = await response.json();
+                    renderProgress(data);
+                } catch (err) { /* offline is fine */ }
+            }
+
+            function renderProgress(data) {
+                state.lastProgress = data;
+
+                $('statAccuracy').textContent = data.accuracy + '%';
+                $('statStreak').textContent = data.streak;
+                $('statSessions').textContent = data.sessions;
+                $('streakCount').textContent = data.streak;
+
+                const goal = 10;
+                const done = Math.min(data.today.answered, goal);
+                const goalPct = Math.round((done / goal) * 100);
+                $('goalPct').textContent = goalPct + '%';
+                $('goalRing').style.strokeDashoffset = 163.4 * (1 - done / goal);
+                $('goalRing').setAttribute('stroke', goalPct >= 100 ? '#2f9e44' : '#ffb820');
+                $('goalText').textContent = done >= goal
+                    ? 'Nagawa mo ang layunin ngayon! 🎉 ' + data.today.answered + ' tanong ang nasagutan mo.'
+                    : data.today.answered + ' ng ' + goal + ' tanong na ang nasagutan ngayon.';
+
+                const todayLabel = new Date().toLocaleDateString('fil-PH', {
+                    weekday: 'long', month: 'long', day: 'numeric'
+                });
+                $('todayLabel').textContent = todayLabel;
+
+                // Home recent list
+                const recentList = $('recentList');
+                if (!data.recent.length) {
+                    recentList.innerHTML = '<div class="empty-state">Wala pang review. I-upload ang unang reviewer mo!</div>';
+                } else {
+                    recentList.innerHTML = '';
+                    data.recent.slice(0, 4).forEach(function (session) {
+                        const item = document.createElement('div');
+                        item.className = 'recent-item';
+                        item.innerHTML = '<span class="doc">📄</span>' +
+                            '<div><strong>' + escapeHtml(session.filename) + '</strong>' +
+                            '<small>' + formatDate(session.created_at) + '</small></div>' +
+                            '<span class="recent-score">' + (session.score || 0) + '/' + (session.total || 0) + '</span>';
+                        recentList.appendChild(item);
+                    });
+                }
+
+                // Progress screen
+                $('pAccuracy').textContent = data.accuracy + '%';
+                $('pAnswered').textContent = data.answered;
+                $('pStreak').textContent = data.streak;
+
+                const typeBars = $('typeBars');
+                if (!data.by_type.length) {
+                    typeBars.className = 'empty-state';
+                    typeBars.innerHTML = 'Wala pang datos. Mag-review muna!';
+                } else {
+                    typeBars.className = '';
+                    typeBars.innerHTML = '';
+                    data.by_type.forEach(function (row) {
+                        const label = TYPE_LABELS[row.type] || row.type;
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'type-bar' + (row.accuracy >= 80 ? ' good' : '');
+                        wrapper.innerHTML =
+                            '<div class="type-bar-head"><span>' + escapeHtml(label) + '</span>' +
+                            '<span>' + row.accuracy + '% • ' + row.correct + '/' + row.answered + '</span></div>' +
+                            '<div class="bar"><i style="width:' + row.accuracy + '%"></i></div>';
+                        typeBars.appendChild(wrapper);
+                    });
+                }
+
+                const weakTopics = $('weakTopics');
+                if (!data.weak_topics.length) {
+                    weakTopics.className = 'empty-state';
+                    weakTopics.innerHTML = 'Lalabas dito ang mga paksang kailangan pang ulitin.';
+                } else {
+                    weakTopics.className = '';
+                    weakTopics.innerHTML = '';
+                    data.weak_topics.forEach(function (row) {
+                        const item = document.createElement('div');
+                        item.className = 'topic-item';
+                        item.innerHTML = '<span class="dot"></span>' +
+                            '<strong>' + escapeHtml(row.topic) + '</strong>' +
+                            '<span>' + row.accuracy + '%</span>';
+                        weakTopics.appendChild(item);
+                    });
+                }
+
+                const sessionList = $('sessionList');
+                if (!data.recent.length) {
+                    sessionList.innerHTML = '<div class="empty-state">Wala pang session.</div>';
+                } else {
+                    sessionList.innerHTML = '';
+                    data.recent.forEach(function (session) {
+                        const item = document.createElement('div');
+                        item.className = 'recent-item';
+                        item.innerHTML = '<span class="doc">📚</span>' +
+                            '<div><strong>' + escapeHtml(session.filename) + '</strong>' +
+                            '<small>' + formatDate(session.created_at) + '</small></div>' +
+                            '<span class="recent-score">' + (session.score || 0) + '/' + (session.total || 0) + '</span>';
+                        sessionList.appendChild(item);
+                    });
+                }
+
+                // Resume card
+                const remaining = state.questions.length - state.index;
+                const resumeCard = $('resumeCard');
+                if (state.sessionId && remaining > 0 && state.index > 0) {
+                    resumeCard.classList.remove('hidden');
+                    $('resumeLabel').textContent = state.filename + ' • ' + remaining + ' tanong pa';
+                } else {
+                    resumeCard.classList.add('hidden');
+                }
+            }
+
+            function formatDate(value) {
+                if (!value) return '';
+                try {
+                    const date = new Date(String(value).replace(' ', 'T') + 'Z');
+                    if (isNaN(date.getTime())) return value;
+                    return date.toLocaleDateString('fil-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+                } catch (err) { return value; }
+            }
+
+            // ---------------- Init ----------------
+            updateSoundButton();
+            loadProgress();
+            window.addEventListener('load', function () {
+                if (window.speechSynthesis) {
+                    window.speechSynthesis.getVoices();
+                }
+            });
+        })();
+    </script>
+
+    <!-- 3D tutor mascot (optional: falls back to an emoji avatar if CDN/WebGL fails) -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+
+        const avatar = document.getElementById('tutorAvatar');
+        let renderer, scene, camera, headGroup, leftEye, rightEye, mouth, browL, browR;
+        let emotion = 'neutral';
+        let blinkAt = 0;
+
+        function buildCharacter() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+            camera.position.set(0, 0.05, 4);
+            camera.lookAt(0, -0.05, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(78, 78);
+            avatar.innerHTML = '';
+            avatar.appendChild(renderer.domElement);
+            renderer.domElement.style.display = 'block';
+
+            scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+            const key = new THREE.DirectionalLight(0xffffff, 1.2);
+            key.position.set(2, 3, 4);
+            scene.add(key);
+            const rim = new THREE.DirectionalLight(0xffd9a0, 0.7);
+            rim.position.set(-3, 1, -2);
+            scene.add(rim);
+
+            headGroup = new THREE.Group();
+
+            const skin = new THREE.MeshStandardMaterial({ color: 0xffd9b3, roughness: 0.75 });
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.62, 48, 48), skin);
+            headGroup.add(head);
+
+            // Ears
+            const earGeom = new THREE.SphereGeometry(0.12, 16, 16);
+            const earL = new THREE.Mesh(earGeom, skin); earL.position.set(-0.6, 0.02, 0);
+            const earR = new THREE.Mesh(earGeom, skin); earR.position.set(0.6, 0.02, 0);
+            headGroup.add(earL, earR);
+
+            // Eyes
+            const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+            const eyeMat = new THREE.MeshStandardMaterial({ color: 0x2b2b33, roughness: 0.35 });
+            const whiteGeom = new THREE.SphereGeometry(0.135, 20, 20);
+            const pupilGeom = new THREE.SphereGeometry(0.075, 16, 16);
+
+            leftEye = new THREE.Group();
+            const lw = new THREE.Mesh(whiteGeom, eyeWhiteMat); lw.position.z = 0.02;
+            const lp = new THREE.Mesh(pupilGeom, eyeMat); lp.position.z = 0.09;
+            leftEye.add(lw, lp);
+            leftEye.position.set(-0.22, 0.12, 0.52);
+
+            rightEye = new THREE.Group();
+            const rw = new THREE.Mesh(whiteGeom, eyeWhiteMat); rw.position.z = 0.02;
+            const rp = new THREE.Mesh(pupilGeom, eyeMat); rp.position.z = 0.09;
+            rightEye.add(rw, rp);
+            rightEye.position.set(0.22, 0.12, 0.52);
+
+            headGroup.add(leftEye, rightEye);
+
+            // Brows
+            const browGeom = new THREE.BoxGeometry(0.2, 0.035, 0.04);
+            const browMat = new THREE.MeshStandardMaterial({ color: 0x5a4630 });
+            browL = new THREE.Mesh(browGeom, browMat);
+            browL.position.set(-0.22, 0.3, 0.55);
+            browR = new THREE.Mesh(browGeom, browMat);
+            browR.position.set(0.22, 0.3, 0.55);
+            headGroup.add(browL, browR);
+
+            // Mouth: half torus (smile)
+            mouth = new THREE.Mesh(
+                new THREE.TorusGeometry(0.13, 0.028, 10, 24, Math.PI),
+                new THREE.MeshStandardMaterial({ color: 0x9c3b2e, roughness: 0.5 })
+            );
+            mouth.position.set(0, -0.16, 0.56);
+            mouth.rotation.x = Math.PI;
+            headGroup.add(mouth);
+
+            // Cheeks
+            const cheekMat = new THREE.MeshStandardMaterial({ color: 0xffb4a2, transparent: true, opacity: 0.65 });
+            const cheekGeom = new THREE.SphereGeometry(0.1, 16, 16);
+            const cheekL = new THREE.Mesh(cheekGeom, cheekMat); cheekL.position.set(-0.4, -0.1, 0.42); cheekL.scale.z = 0.4;
+            const cheekR = new THREE.Mesh(cheekGeom, cheekMat); cheekR.position.set(0.4, -0.1, 0.42); cheekR.scale.z = 0.4;
+            headGroup.add(cheekL, cheekR);
+
+            // Graduation cap
+            const capMat = new THREE.MeshStandardMaterial({ color: 0x2f3a63, roughness: 0.6 });
+            const capBase = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 32), capMat);
+            capBase.position.y = 0.56;
+            headGroup.add(capBase);
+            const board = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.045, 0.92), capMat);
+            board.position.y = 0.64;
+            board.rotation.y = Math.PI / 4;
+            headGroup.add(board);
+            const tassel = new THREE.Mesh(
+                new THREE.SphereGeometry(0.055, 12, 12),
+                new THREE.MeshStandardMaterial({ color: 0xffb820, roughness: 0.4 })
+            );
+            tassel.position.set(0.42, 0.56, 0.3);
+            headGroup.add(tassel);
+
+            // Body / shoulders
+            const body = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.42, 0.62, 0.75, 32),
+                new THREE.MeshStandardMaterial({ color: 0xea482d, roughness: 0.7 })
+            );
+            body.position.y = -0.92;
+            headGroup.add(body);
+
+            scene.add(headGroup);
+            animate();
+        }
+
+        function applyEmotion() {
+            if (!mouth) return;
+            if (emotion === 'happy') {
+                mouth.rotation.x = Math.PI;
+                mouth.scale.set(1.15, 1.35, 1);
+                mouth.rotation.z = 0;
+                if (browL) { browL.position.y = 0.33; browR.position.y = 0.33; browL.rotation.z = 0.08; browR.rotation.z = -0.08; }
+            } else if (emotion === 'angry') {
+                mouth.rotation.x = 0;
+                mouth.scale.set(1.05, 0.9, 1);
+                if (browL) { browL.rotation.z = -0.3; browR.rotation.z = 0.3; browL.position.y = 0.28; browR.position.y = 0.28; }
+            } else if (emotion === 'thinking') {
+                mouth.rotation.x = Math.PI;
+                mouth.scale.set(0.8, 0.6, 1);
+                mouth.rotation.z = 0.18;
+                if (browL) { browL.rotation.z = 0.16; browR.rotation.z = 0.02; browL.position.y = 0.32; browR.position.y = 0.3; }
+            } else if (emotion === 'listening') {
+                mouth.rotation.x = Math.PI;
+                mouth.scale.set(0.7, 1.5, 1);
+                mouth.rotation.z = 0;
+            } else {
+                mouth.rotation.x = Math.PI;
+                mouth.scale.set(1, 1, 1);
+                mouth.rotation.z = 0;
+                if (browL) { browL.rotation.z = 0; browR.rotation.z = 0; browL.position.y = 0.3; browR.position.y = 0.3; }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = performance.now() * 0.001;
+
+            headGroup.position.y = 0.05 + Math.sin(t * 1.8) * 0.025;
+            headGroup.rotation.y = Math.sin(t * 0.9) * 0.12;
+            headGroup.rotation.z = Math.cos(t * 1.2) * 0.02;
+
+            // Blink
+            if (t > blinkAt) {
+                const closed = t - blinkAt < 0.22;
+                leftEye.scale.y = closed ? 0.12 : 1;
+                rightEye.scale.y = closed ? 0.12 : 1;
+                if (!closed) blinkAt = t + 2.2 + Math.random() * 2.5;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.Mascot = {
+            setEmotion: function (value) {
+                emotion = value || 'neutral';
+                applyEmotion();
+            }
+        };
+
+        try {
+            buildCharacter();
+            if (window.__tutorEmotion) window.Mascot.setEmotion(window.__tutorEmotion);
+        } catch (err) {
+            // Keep the emoji fallback
+            avatar.innerHTML = '<span class="emoji">🎓</span>';
+            window.Mascot = { setEmotion: function () {} };
+        }
+    </script>
+</body>
+</html>
