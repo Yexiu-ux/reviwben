@@ -955,29 +955,48 @@
                 try {
                     window.speechSynthesis.cancel();
                     const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'fil-PH';
 
-                    // Filipino accent settings
-                    utterance.rate = 0.9; // Slightly slower like Filipino speech
-                    utterance.pitch = 1.05; // Slightly higher pitch for Filipino accent
+                    // Mobile-compatible settings
+                    utterance.rate = 1.0; // Standard rate for mobile
+                    utterance.pitch = 1.0; // Standard pitch for mobile
                     utterance.volume = 1.0; // Full volume
 
-                    // Try Filipino/Tagalog voice first for accent
+                    // Better voice selection for mobile compatibility
                     const voices = window.speechSynthesis.getVoices();
-                    let fil = voices.find(function (v) {
-                        return /fil|tl/i.test(v.lang);
+
+                    // Priority order for mobile compatibility:
+                    // 1. Any voice with fil-PH or tl language code
+                    let selectedVoice = voices.find(function (v) {
+                        return v.lang === 'fil-PH' || v.lang === 'tl-PH' || v.lang === 'fil' || v.lang === 'tl';
                     });
-                    // If no Tagalog, try English with Filipino/Asian sounding name
-                    if (!fil) {
-                        fil = voices.find(function (v) {
-                            return /en/i.test(v.lang) && /filipino|asian|indian/i.test(v.name);
+
+                    // 2. If no Tagalog, try US English (best mobile support)
+                    if (!selectedVoice) {
+                        selectedVoice = voices.find(function (v) {
+                            return v.lang === 'en-US';
                         });
                     }
-                    // If still no voice, try any voice
-                    if (!fil && voices.length > 0) {
-                        fil = voices[0];
+
+                    // 3. If no US English, try any English
+                    if (!selectedVoice) {
+                        selectedVoice = voices.find(function (v) {
+                            return v.lang.startsWith('en');
+                        });
                     }
-                    if (fil) utterance.voice = fil;
+
+                    // 4. If still no voice, use the first available voice
+                    if (!selectedVoice && voices.length > 0) {
+                        selectedVoice = voices[0];
+                    }
+
+                    // Set language based on selected voice
+                    if (selectedVoice) {
+                        utterance.voice = selectedVoice;
+                        utterance.lang = selectedVoice.lang;
+                    } else {
+                        utterance.lang = 'en-US'; // Fallback
+                    }
+
                     window.speechSynthesis.speak(utterance);
                 } catch (err) { /* speech is optional */ }
             }
@@ -1624,7 +1643,12 @@
             loadProgress();
             window.addEventListener('load', function () {
                 if (window.speechSynthesis) {
+                    // Load voices (works on most browsers)
                     window.speechSynthesis.getVoices();
+                    // Also handle async voice loading (Chrome on mobile)
+                    window.speechSynthesis.onvoiceschanged = function () {
+                        window.speechSynthesis.getVoices();
+                    };
                 }
             });
         })();
